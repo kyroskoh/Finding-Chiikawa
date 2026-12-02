@@ -1,0 +1,8 @@
+{
+  "name": "finding-chiikawa",
+  "private": true,
+  "description": "Five-world Chiikawa hidden-object browser game",
+  "author": "Kyros Koh",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test tests/*.test.mjs" }
+}
