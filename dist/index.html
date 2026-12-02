@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finding Chiikawa • Little adventures, tiny details</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff5ec;color:#563d36;font:16px 'Trebuchet MS',sans-serif}button,select{font:inherit;color:inherit;cursor:pointer}button{border:1.5px solid #d9afa4;border-radius:16px;background:#fffaf3;padding:10px 16px;box-shadow:0 3px 0 #ead2c4}button:hover{background:#ffe0df}header{height:86px;display:flex;align-items:center;justify-content:space-between;padding:10px 26px;border-bottom:1px solid #e8c7be;background:#ffe8e5}h1{font-size:27px;letter-spacing:-1px;margin:0}small{font-size:13px}main{display:grid;grid-template-columns:265px 1fr;height:calc(100dvh - 86px);padding:16px;gap:16px}aside{overflow:auto;display:flex;flex-direction:column;gap:12px}.card{background:#fffcf7;border:1px solid #e2bcb1;border-radius:22px;padding:17px}.eyebrow{font-size:12px;letter-spacing:2px;color:#a56d61;text-transform:uppercase}h2{font-size:22px;margin:7px 0}p{line-height:1.5;margin:8px 0}.target{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #ead2c5}.target canvas{width:66px;height:74px}.target.done{opacity:.4;text-decoration:line-through}.stats{display:flex;justify-content:space-between;gap:10px}.stats b{display:block;font-size:23px}.stage{min-width:0;min-height:0;position:relative;overflow:hidden;border:3px solid #b58b74;border-radius:24px;background:#eedcb7;touch-action:none}#game{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab}.toolbar{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:8px;background:#fffcf1ed;border-radius:22px;white-space:nowrap}.scene-label{position:absolute;top:14px;left:16px;padding:9px 14px;background:#fff8edee;border-radius:14px;pointer-events:none;font-size:14px}.toast{position:absolute;top:65px;left:50%;transform:translateX(-50%);background:#563d36;color:white;padding:12px 20px;border-radius:16px;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}dialog{border:2px solid #d0a595;border-radius:28px;background:#fff6ec;color:#563d36;text-align:center;max-width:390px;padding:30px}dialog::backdrop{background:#47372e88}select{border:0;background:#fff4ed;padding:10px;border-radius:12px;width:100%}.pink{background:#f7b9bd}footer{font-size:12px;opacity:.7;line-height:1.5;margin-top:auto}@media(max-width:760px){header{height:66px;padding:8px 14px}h1{font-size:22px}header small{display:none}main{height:calc(100dvh - 66px);padding:8px;gap:8px;grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:7px;overflow:visible}.card{padding:9px;border-radius:15px}.intro,footer,.instruction{display:none}.targets{display:flex;grid-column:1/-1;justify-content:space-around}.target{border:0;font-size:12px;padding:0;gap:3px}.target canvas{width:43px;height:49px}.stats b{font-size:18px}h2{font-size:17px}.toolbar button{padding:8px 12px}.stage{border-radius:18px}.eyebrow{font-size:10px}.scene-label{font-size:12px}}
+@media(max-width:760px){
+header{height:58px}header button{padding:8px 12px}h1{font-size:20px}
+main{height:calc(100dvh - 58px);grid-template-rows:auto minmax(0,1fr);gap:6px;padding:6px}
+aside{gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+aside>.card:first-child{grid-column:1;grid-row:1}.stats{grid-column:2;grid-row:1;align-items:center;gap:4px}
+aside>.card:first-child .eyebrow,aside>.card:first-child h2{display:none}select{font-size:14px;padding:8px 4px}
+.targets{grid-row:2;padding:5px}.target{flex:1;min-width:0}.target span{font-size:11px}.target small{font-size:10px}.target canvas{flex-shrink:0;width:39px;height:44px}
+.stats small{font-size:10px}.stats b{font-size:17px}#hint,#restart{font-size:13px;padding:8px 5px;border-radius:12px}
+.scene-label{top:8px;left:8px;max-width:calc(100% - 16px);padding:6px 9px;font-size:11px}.toolbar{bottom:8px;padding:5px}.toolbar button{padding:7px 12px}
+}
+</style><header><div><h1>Where’s Chiikawa? 🌸</h1><small>Little adventures. Tiny details.</small></div><button id="pause">Ⅱ Pause</button></header><main><aside><div class="card"><span class="eyebrow">The little search club</span><h2 id="levelname"></h2><select id="levels" aria-label="Choose level"></select><p class="intro">A familiar face in a sea of little friends. Look closely at the scarf, pose and prop!</p></div><div class="card targets" id="targets"></div><div class="card stats"><div><small>TIME</small><b id="timer">00:00</b></div><div><small>SCORE</small><b id="score">0</b></div><div><small>FOUND</small><b id="found">0 / 3</b></div></div><button id="hint" class="pink">☀ Hint · 3 left</button><button id="restart">↻ Shuffle & restart</button><div class="card instruction"><b>How to play</b><p>Tap the exact three Chiikawas shown above. Drag to explore; scroll or use + / − to zoom.</p><small>Miss: −15 points · Hint: −50 points<br>Every place has new props and hiding spots.</small></div><footer>Unofficial fan-made mini game.<br>Inspired by your illustrated search scenes.</footer></aside><section class="stage" id="stage"><canvas id="game" aria-label="Hidden character scene"></canvas><div class="scene-label" id="caption"></div><div class="toast" id="toast" role="status"></div><div class="toolbar"><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit scene</button><button id="plus" aria-label="Zoom in">+</button></div></section></main><dialog id="modal"><span style="font-size:45px">🌸</span><h2 id="mtitle"></h2><p id="mbody"></p><button id="continue" class="pink">Continue</button></dialog><script>
+const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),W=2100,H=1400;
+const scenes=[
+['Grand Central Station','🚉','#e9ddc4','#7ca7a3','station','Platforms, ticket gates, luggage and a rush-hour crowd.'],
+['Splash Island Water Park','🏖️','#bde8e5','#f2b18e','waterpark','Pools, winding slides, beach umbrellas and sandy shores.'],
+['Midnight Lantern Festival','🏮','#343448','#e8b47b','nightmarket','Glowing food stalls, shrine lanes and lantern-lit celebrations.'],
+['Little Wonders Department Store','🛍️','#e8d8e6','#a4c8bc','departmentstore','Explore every floor: groceries, fashion, toys and rooftop dining.'],
+['Snowpeak Mountain Resort','⛷️','#d9eaf1','#a3c4d4','skiresort','Ski slopes, gondolas, a skating pond and cozy chalets.']
+];let level=0,people=[],targets=[],found=new Set(),score=0,seconds=0,hints=3,paused=false,seed=1,scale=1,ox=0,oy=0,fitScale=1,hintId=-1,hintUntil=0;
+function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}function pick(a){return a[Math.floor(rnd()*a.length)]}function shape(c,fill,fn){c.beginPath();fn();c.fillStyle=fill;c.fill();c.strokeStyle='#684d3b';c.lineWidth=2;c.stroke()}function ellipse(c,x,y,rx,ry,fill){shape(c,fill,()=>c.ellipse(x,y,rx,ry,0,0,Math.PI*2))}function line(c,x,y,X,Y,col='#684d3b',w=2){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}function rect(c,x,y,w,h,fill){shape(c,fill,()=>c.rect(x,y,w,h))}
+const spriteImage=new Image();spriteImage.src='characters.png';
+const spriteRects=[[90,75,340,375],[595,75,345,375],[1100,65,350,385],[90,595,345,390],[590,530,350,455],[1100,605,350,370]];
+const propNames=[['Ticket holder','Travel balloon','Suitcase carrier'],['Ice-cream friend','Float-ring friend','Beach bucket friend'],['Dango friend','Lantern friend','Festival fan friend'],['Shopping-bag friend','Party-balloon friend','Gift-box friend'],['Cocoa friend','Snow-shovel friend','Ski friend']];
+function themedProp(c,p){
+if(level===0){if(p.prop===1){rect(c,13,9,18,12,'#fff2c6');line(c,17,14,27,14,'#cf7775',2)}if(p.prop===2){line(c,24,15,34,-41);ellipse(c,34,-48,11,14,'#edb1ca')}if(p.prop===3){rect(c,-12,12,25,20,'#a8c1be');line(c,-5,11,-5,6);line(c,5,11,5,6);line(c,-5,6,5,6);ellipse(c,-7,34,2,2,'#684d3b');ellipse(c,8,34,2,2,'#684d3b')}}
+if(level===1){if(p.prop===1){shape(c,'#d5a56c',()=>{c.moveTo(17,5);c.lineTo(23,22);c.lineTo(29,5);c.closePath()});ellipse(c,23,1,8,8,'#f3bbc6')}if(p.prop===2){ellipse(c,0,19,32,11,'#f2b2bb');ellipse(c,0,18,19,5,'#fff5dd')}if(p.prop===3){shape(c,'#96cbdc',()=>{c.moveTo(-13,13);c.lineTo(14,13);c.lineTo(10,31);c.lineTo(-9,31);c.closePath()});c.beginPath();c.arc(0,13,9,Math.PI,0);c.stroke()}}
+if(level===2){if(p.prop===1){line(c,22,21,22,-7);for(let j=0;j<3;j++)ellipse(c,22,-8-j*8,5,5,['#e6a7b3','#f9eac5','#b9ce9a'][j])}if(p.prop===2){line(c,21,16,32,-29);ellipse(c,32,-26,10,14,'#ed9a70');line(c,26,-39,38,-39);line(c,26,-13,38,-13);line(c,32,-12,32,-4,'#e8b54d',2)}if(p.prop===3){line(c,20,18,20,0);shape(c,'#c3b5dc',()=>{c.moveTo(20,5);c.lineTo(2,-9);c.quadraticCurveTo(18,-27,36,-9);c.closePath()})}}
+if(level===3){if(p.prop===1){rect(c,12,8,21,22,'#efb9c6');c.beginPath();c.arc(22,8,6,Math.PI,0);c.stroke()}if(p.prop===2){line(c,24,15,34,-41);ellipse(c,34,-48,11,14,'#c2b1df')}if(p.prop===3){rect(c,-13,11,27,21,'#e7cc80');rect(c,-15,9,31,5,'#ecd799');line(c,1,9,1,32,'#be849a',4);ellipse(c,-3,6,5,3,'#ddb2bd');ellipse(c,6,6,5,3,'#ddb2bd')}}
+if(level===4){if(p.prop===1){rect(c,11,10,18,15,'#d9a9a3');ellipse(c,31,17,5,5,'#d9a9a3');line(c,18,5,16,-2,'#fff4df',2);line(c,24,3,22,-4,'#fff4df',2)}if(p.prop===2){line(c,25,23,25,-29);rect(c,18,-36,14,7,'#e4a874');shape(c,'#a7ccdc',()=>{c.moveTo(18,14);c.lineTo(32,14);c.lineTo(32,31);c.quadraticCurveTo(25,38,18,31);c.closePath()})}if(p.prop===3){line(c,-18,31,22,38,'#c77765',5);line(c,-16,36,24,43,'#c77765',5)}}
+}
+function character(c,p,x,y,s=1){if(!spriteImage.complete||!spriteImage.naturalWidth)return;c.save();c.translate(x,y);c.scale(s*(p.flip?-1:1),s);c.rotate(p.pose===2?-.16:p.pose===3?.16:0);let idx=p.kind===1?4:p.kind===2?3:[0,1,2,5][p.pose];let r=spriteRects[idx],height=p.kind===1?86:73; c.drawImage(spriteImage,...r,-32,29-height,64,height);
+// Small scarf and satchel details preserve the original white silhouette.
+shape(c,p.cloth,()=>{c.moveTo(-17,5);c.quadraticCurveTo(0,15,17,5);c.lineTo(14,11);c.quadraticCurveTo(0,20,-15,11);c.closePath()});shape(c,p.cloth,()=>{c.moveTo(8,11);c.lineTo(19,24);c.lineTo(9,24);c.lineTo(3,13);c.closePath()});
+let hy=p.kind===1?-52:-42;if(p.hat===1){ellipse(c,0,hy,21,4,'#dcb36c');ellipse(c,0,hy-5,13,7,'#e9c680');line(c,-12,hy-3,12,hy-3,'#b87c59',3)}if(p.hat===2){shape(c,'#efaba9',()=>{c.moveTo(-15,hy);c.lineTo(0,hy-24);c.lineTo(15,hy);c.closePath()});ellipse(c,0,hy-24,3,3,'#fff')}if(p.hat===3){ellipse(c,0,hy,19,5,'#91b59e');ellipse(c,6,hy-5,9,6,'#91b59e')}
+themedProp(c,p);if(p.prop===4){line(c,25,17,25,-26);shape(c,'#c8b0df',()=>{c.moveTo(-2,-25);c.quadraticCurveTo(24,-59,49,-25);c.closePath()})}c.restore()}
+
+let bg=document.createElement('canvas');bg.width=W;bg.height=H;let b=bg.getContext('2d');
+const backgrounds=scenes.map(scene=>{const img=new Image();img.src=scene[4]+'.png';return img});
+function build(){b.clearRect(0,0,W,H);b.drawImage(backgrounds[level],0,0,W,H)}
+// Coordinates are normalized to each illustrated map's pedestrian zones.
+const crowdZones=[
+// Station concourse, stair landing and railway platforms.
+[
+[[.18,.67],[.45,.56],[.56,.49],[.72,.52],[.84,.56],[.97,.57],[.98,.81],[.74,.90],[.45,.88],[.23,.90]],
+[[.01,.35],[.27,.23],[.43,.26],[.43,.30],[.01,.47]],
+[[.53,.14],[.77,.07],[.78,.12],[.65,.20]],
+[[.24,.90],[.39,.88],[.49,.98],[.26,.98]]
+],
+// Water park beach, pier and paved decks.
+[
+[[.76,.27],[.98,.25],[.98,.52],[.93,.59],[.78,.65],[.72,.61],[.75,.53],[.76,.42]],
+[[.48,.68],[.55,.65],[.64,.66],[.72,.62],[.73,.72],[.95,.74],[.98,.81],[.73,.87],[.60,.85],[.54,.77]],
+[[.09,.63],[.17,.63],[.25,.64],[.28,.72],[.23,.79],[.27,.90],[.43,.96],[.28,.98],[.14,.90],[.09,.76]],
+[[.30,.43],[.35,.48],[.35,.53],[.31,.57],[.29,.52]],
+[[.01,.36],[.11,.34],[.12,.38],[.04,.43]]
+],
+// Festival winding street, shrine stairs, drum stage and garden bridge.
+[
+[[.565,.31],[.59,.34],[.565,.45],[.53,.50],[.54,.55],[.53,.61],[.54,.70],[.59,.78],[.70,.89],[.79,.98],[.39,.98],[.43,.89],[.44,.79],[.41,.69],[.42,.63],[.44,.59],[.43,.54],[.44,.50],[.48,.44],[.53,.39]],
+[[.84,.29],[.88,.33],[.89,.40],[.83,.46],[.81,.40],[.83,.34]],
+[[.67,.38],[.85,.39],[.84,.42],[.67,.42]],
+[[.57,.18],[.62,.18],[.61,.27],[.56,.27]],
+[[.17,.68],[.23,.65],[.28,.68],[.25,.70],[.19,.70]],
+[[.12,.25],[.21,.25],[.24,.28],[.13,.29]]
+],
+// Department store front aisles; avoid the walls between floors.
+[
+[[.03,.15],[.91,.15],[.91,.20],[.03,.20]],
+[[.03,.37],[.91,.37],[.91,.42],[.03,.42]],
+[[.03,.59],[.91,.59],[.91,.64],[.03,.64]],
+[[.03,.87],[.91,.87],[.91,.94],[.03,.94]],
+[[.27,.82],[.31,.82],[.31,.93],[.27,.93]],
+[[.47,.77],[.51,.77],[.51,.93],[.47,.93]],
+[[.63,.80],[.67,.80],[.67,.93],[.63,.93]]
+],
+// Alpine ski runs, ice rink and chalet terrace.
+[
+[[.18,.12],[.34,.17],[.48,.29],[.51,.39],[.49,.44],[.65,.53],[.82,.57],[.79,.66],[.59,.61],[.44,.53],[.36,.39],[.29,.25]],
+[[.55,.33],[.69,.32],[.72,.39],[.68,.45],[.57,.42]],
+[[.68,.75],[.93,.72],[.97,.81],[.90,.85],[.75,.88],[.63,.84]],
+[[.03,.78],[.15,.78],[.26,.88],[.23,.93],[.10,.90]],
+[[.47,.71],[.52,.71],[.55,.84],[.69,.93],[.65,.98],[.50,.88],[.45,.79]]
+]
+];
+const waterZones=[
+[[.12,.32],[.25,.30],[.28,.36],[.25,.42],[.30,.43],[.28,.53],[.21,.55],[.12,.52],[.08,.45]],
+[[.34,.22],[.42,.16],[.54,.19],[.60,.29],[.56,.37],[.46,.39],[.38,.34]],
+[[.69,.19],[.73,.23],[.71,.31],[.68,.33],[.66,.27]],
+[[.65,.39],[.73,.37],[.73,.46],[.69,.55],[.61,.61],[.48,.62],[.42,.58],[.48,.56],[.61,.55]],
+[[.35,.68],[.40,.68],[.40,.75],[.36,.82],[.45,.89],[.46,.95],[.35,.93],[.28,.83],[.28,.77]]
+];
+function inPolygon(x,y,polygon){let inside=false;for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){const [xi,yi]=polygon[i],[xj,yj]=polygon[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside}return inside}
+function crowdPositions(count){let points=[],zones=level===1?[...crowdZones[level],...waterZones]:crowdZones[level],tries=0;while(points.length<count&&tries++<count*250){const nx=.03+rnd()*.94,ny=.08+rnd()*.88;if(!zones.some(zone=>inPolygon(nx,ny,zone)))continue;const x=nx*W,y=ny*H,min=level===3?40:46;if(points.every(p=>Math.hypot(p.x-x,(p.y-y)*1.15)>min))points.push({x,y,water:level===1&&waterZones.some(zone=>inPolygon(nx,ny,zone))})}return points}
+const clothes=['#f3c4c0','#a5c7dc','#f1d882','#aecaad','#c3b0d5'];function key(p){return [p.kind,p.cloth,p.hat,p.prop,p.pose,p.flip].join('|')}
+function start(){seed=(Date.now()+level*999)>>>0;found=new Set();score=0;seconds=0;hints=3;paused=false;hintId=-1;$('pause').textContent='Ⅱ Pause';people=[];const positions=crowdPositions(190+level*38);for(const pos of positions){people.push({...pos,kind:pick([0,0,1,2]),cloth:pick(clothes),hat:Math.floor(rnd()*4),prop:pos.water?2:Math.floor(rnd()*5),pose:Math.floor(rnd()*4),flip:rnd()<.5})}targets=[];for(let i=0;i<3;i++){let p={...people[Math.floor(rnd()*people.length)],kind:0,cloth:clothes[(level+i)%5],hat:(i+level)%4,prop:i+1,pose:(i+level)%4,flip:i===1};for(const q of people){if(key(q)===key(p))q.prop=4;}targets.push(p);let eligible=people.map((p,index)=>({p,index})).filter(({p})=>p.id===undefined&&(!(level===1&&i!==1)||!p.water));let index=pick(eligible).index;p.x=people[index].x;p.y=people[index].y;p.water=people[index].water;people[index]=p;p.id=i}people.sort((a,b)=>a.y-b.y);build();$('levelname').textContent=scenes[level][0];document.querySelector('.intro').textContent=scenes[level][5]+' Match each friend’s scarf, pose and prop.';$('stage').style.background=scenes[level][2];$('levels').value=level;$('caption').textContent=`${scenes[level][1]} ${scenes[level][0]} · ${people.length} friends`;$('targets').innerHTML='';targets.forEach((p,i)=>{let d=document.createElement('div');d.className='target';d.id='target'+i;d.innerHTML=`<canvas width="132" height="148"></canvas><span><b>${propNames[level][i]}</b><br><small>${['Standing','Arms up','Leaning','Smiling'][p.pose]}</small></span>`;$('targets').append(d);character(d.firstChild.getContext('2d'),p,66,88,1.6)});resize();fit();update()}
+function update(){$('score').textContent=score;$('found').textContent=found.size+' / 3';$('hint').textContent='☀ Hint · '+hints+' left';$('hint').disabled=hints===0;targets.forEach((p,i)=>$('target'+i).classList.toggle('done',found.has(i)))}
+// Keep smaller axes centered; constrain larger axes to the scene edges.
+function clampPan(){const cw=canvas.clientWidth,ch=canvas.clientHeight,sw=W*scale,sh=H*scale;ox=sw<=cw?(cw-sw)/2:Math.max(cw-sw,Math.min(0,ox));oy=sh<=ch?(ch-sh)/2:Math.max(ch-sh,Math.min(0,oy))}
+let viewWidth=0,viewHeight=0;
+function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const relativeZoom=fitScale?scale/fitScale:1;const centerX=viewWidth?(viewWidth/2-ox)/scale:W/2,centerY=viewHeight?(viewHeight/2-oy)/scale:H/2;viewWidth=r.width;viewHeight=r.height;canvas.width=Math.round(r.width*devicePixelRatio);canvas.height=Math.round(r.height*devicePixelRatio);fitScale=Math.min(r.width/W,r.height/H);scale=fitScale*Math.max(1,Math.min(5,relativeZoom));ox=r.width/2-centerX*scale;oy=r.height/2-centerY*scale;pointer=null;draw()}
+function fit(){scale=fitScale;ox=(canvas.clientWidth-W*scale)/2;oy=(canvas.clientHeight-H*scale)/2;draw()}
+function draw(){clampPan();ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.fillStyle=scenes[level][2];ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);ctx.translate(ox,oy);ctx.scale(scale,scale);ctx.drawImage(bg,0,0);for(let p of people){character(ctx,p,p.x,p.y,.87-level*.035);if(found.has(p.id)&&p.id!==undefined){ctx.strokeStyle='#448c6d';ctx.lineWidth=5;ctx.beginPath();ctx.arc(p.x,p.y-10,37,0,7);ctx.stroke()}}if(hintId>=0&&Date.now()<hintUntil){let p=targets[hintId];ctx.strokeStyle='#f9dd69';ctx.lineWidth=7;ctx.beginPath();ctx.arc(p.x,p.y-10,90,0,7);ctx.stroke()}if(paused){ctx.fillStyle='#fff8eee8';ctx.fillRect(0,0,W,H);ctx.fillStyle='#684d3b';ctx.textAlign='center';ctx.font='bold 70px sans-serif';ctx.fillText('Taking a little break…',W/2,H/2)}}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>$('toast').classList.remove('show'),2300)}function zoom(f,x=canvas.clientWidth/2,y=canvas.clientHeight/2){let n=Math.max(fitScale,Math.min(fitScale*5,scale*f));ox=x-(x-ox)*n/scale;oy=y-(y-oy)*n/scale;scale=n;draw()}
+function canvasPoint(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+let pointer=null;canvas.onpointerdown=e=>{if(paused||pointer)return;e.preventDefault();const pos=canvasPoint(e);canvas.setPointerCapture(e.pointerId);pointer={id:e.pointerId,x:pos.x,y:pos.y,ox,oy,moved:false}};canvas.onpointermove=e=>{if(!pointer||pointer.id!==e.pointerId)return;const pos=canvasPoint(e);let dx=pos.x-pointer.x,dy=pos.y-pointer.y;if(Math.hypot(dx,dy)>6)pointer.moved=true;if(pointer.moved){ox=pointer.ox+dx;oy=pointer.oy+dy;draw()}};canvas.onpointerup=e=>{if(!pointer||pointer.id!==e.pointerId)return;let tap=!pointer.moved;pointer=null;if(!tap||paused)return;const pos=canvasPoint(e);let x=(pos.x-ox)/scale,y=(pos.y-oy)/scale,p=[...people].reverse().find(p=>Math.abs(x-p.x)<23&&y>p.y-46&&y<p.y+30);if(p&&p.id!==undefined){if(found.has(p.id)){toast('Already found this little friend!');return}found.add(p.id);score+=Math.max(100,500-Math.floor(seconds/3));toast('You found '+propNames[level][p.id]+'!');update();draw();if(found.size===3){$('mtitle').textContent=level===4?'You found them all!':'Lovely spotting!';$('mbody').textContent=`${scenes[level][0]} complete · ${score} points · ${seconds} seconds`;$('continue').textContent=level===4?'Play again':'Next scene';$('modal').showModal()}}else{score=Math.max(0,score-15);update();toast('Almost! Match the pose, scarf and prop.')}};canvas.onpointercancel=()=>pointer=null;canvas.onlostpointercapture=()=>pointer=null;canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15,e.offsetX,e.offsetY)};$('plus').onclick=()=>zoom(1.35);$('minus').onclick=()=>zoom(1/1.35);$('fit').onclick=fit;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Resume':'Ⅱ Pause';draw()};$('restart').onclick=start;$('hint').onclick=()=>{if(paused||!hints||found.size===3)return;hints--;score=Math.max(0,score-50);hintId=targets.findIndex((p,i)=>!found.has(i));hintUntil=Date.now()+3500;let p=targets[hintId];scale=fitScale*2;ox=canvas.clientWidth/2-p.x*scale;oy=canvas.clientHeight/2-p.y*scale;update();draw();setTimeout(draw,3550)};$('continue').onclick=()=>{$('modal').close();level=(level+1)%5;start()};scenes.forEach((s,i)=>$('levels').add(new Option(`${i+1}. ${s[0]}${i>2?' · Expert':''}`,i)));$('levels').onchange=()=>{level=+$('levels').value;start()};new ResizeObserver(resize).observe($('stage'));window.onresize=resize;setInterval(()=>{if(!paused&&found.size<3&&!$('modal').open){seconds++;$('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}},1000);const oldStart=start;start=()=>{oldStart();$('timer').textContent='00:00'};const imageReady=img=>new Promise((resolve,reject)=>{if(img.complete&&img.naturalWidth)return resolve();img.onload=resolve;img.onerror=()=>reject(new Error('Artwork could not load. Please refresh.'))});
+$('caption').textContent='Packing five little adventures…';
+Promise.all([spriteImage,...backgrounds].map(imageReady)).then(()=>start()).catch(err=>{$('caption').textContent=err.message});
+</script></html>
